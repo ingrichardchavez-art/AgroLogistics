@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroFlow Logistics - Sistema de Gestión Logística</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'agro-primary': '#2E7D32',
+                        'logistics-blue': '#1565C0',
+                        'neutral-bg': '#F5F5F5',
+                        'alert-red': '#D32F2F',
+                        'warning-amber': '#FFA000',
+                        'success-green': '#388E3C'
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="h-full bg-neutral-bg font-inter">
+    <!-- @COMPONENT: MainLayout -->
+    <div class="h-full flex">
+        <!-- @COMPONENT: Sidebar -->
+        <!-- Left Sidebar - Hidden on mobile, shown on desktop -->
+        <div class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white shadow-lg border-r border-gray-200">
+            <!-- Logo Section -->
+            <div class="flex items-center px-6 py-4 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-agro-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-seedling text-white text-sm"></i>
+                    </div>
+                    <span class="text-lg font-semibold text-gray-900">AgroFlow</span>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 px-4 py-6 space-y-2">
+                <!-- @STATE: activeMenuItem:string = 'dashboard' -->
+                <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-white bg-agro-primary rounded-lg" data-bind="activeMenuItem === 'dashboard'">
+                    <i class="fas fa-chart-pie mr-3 text-sm"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg" data-event="click:setActiveMenuItem('fleet')">
+                    <i class="fas fa-truck mr-3 text-sm"></i>
+                    Flota
+                </a>
+                <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg" data-event="click:setActiveMenuItem('routes')">
+                    <i class="fas fa-route mr-3 text-sm"></i>
+                    Rutas
+                </a>
+                <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg" data-event="click:setActiveMenuItem('orders')">
+                    <i class="fas fa-box mr-3 text-sm"></i>
+                    Pedidos
+                </a>
+                <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg" data-event="click:setActiveMenuItem('clients')">
+                    <i class="fas fa-users mr-3 text-sm"></i>
+                    Clientes
+                </a>
+                <a href="#" class="flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg" data-event="click:setActiveMenuItem('reports')">
+                    <i class="fas fa-chart-bar mr-3 text-sm"></i>
+                    Reportes
+                </a>
+            </nav>
+
+            <!-- System Status -->
+            <div class="px-4 py-4 border-t border-gray-200">
+                <div class="flex items-center space-x-2 text-sm text-success-green">
+                    <div class="w-2 h-2 bg-success-green rounded-full animate-pulse"></div>
+                    <span>Sistema Online</span>
+                </div>
+                <button class="mt-3 flex items-center text-sm text-gray-500 hover:text-gray-700" data-event="click:openSupport">
+                    <i class="fas fa-question-circle mr-2"></i>
+                    Ayuda y Soporte
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <!-- Main Content -->
+        <div class="flex-1 lg:ml-64">
+            <!-- @COMPONENT: Header -->
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+                <div class="px-4 lg:px-6 py-4">
+                    <div class="flex items-center justify-between">
+                        <!-- Mobile menu button -->
+                        <button class="lg:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100" data-event="click:toggleMobileMenu">
+                            <i class="fas fa-bars text-lg"></i>
+                        </button>
+
+                        <!-- Search Bar -->
+                        <div class="flex-1 max-w-lg mx-4">
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-search text-gray-400 text-sm"></i>
+                                </div>
+                                <input type="text" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-agro-primary focus:border-agro-primary text-sm" placeholder="Buscar pedidos, clientes, vehículos..." data-bind="searchQuery" data-event="input:handleSearch">
+                            </div>
+                        </div>
+
+                        <!-- Right side -->
+                        <div class="flex items-center space-x-4">
+                            <!-- Notifications -->
+                            <button class="relative p-2 text-gray-400 hover:text-gray-500" data-event="click:toggleNotifications">
+                                <i class="fas fa-bell text-lg"></i>
+                                <!-- @STATE: unreadNotifications:number = 3 -->
+                                <span class="absolute top-0 right-0 block h-4 w-4 rounded-full bg-alert-red text-xs font-medium text-white flex items-center justify-center" data-bind="unreadNotifications > 0">3</span>
+                            </button>
+
+                            <!-- User Avatar -->
+                            <div class="relative">
+                                <button class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100" data-event="click:toggleUserMenu">
+                                    <div class="w-8 h-8 bg-agro-primary rounded-full flex items-center justify-center">
+                                        <span class="text-white text-sm font-medium" data-bind="user.initials">JS</span>
+                                    </div>
+                                    <span class="hidden md:block text-sm font-medium text-gray-700" data-bind="user.name">Juan Silva</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: Header -->
+
+            <!-- @COMPONENT: Dashboard -->
+            <!-- Dashboard Content -->
+            <main class="p-4 lg:p-6 space-y-6">
+                <!-- Metrics Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- @MAP: metrics.map(metric => ( -->
+                    <!-- Active Vehicles Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6" data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Vehículos Activos</p>
+                                <p class="text-2xl font-semibold text-gray-900 mt-1" data-bind="metrics.activeVehicles">24</p>
+                                <div class="flex items-center mt-2">
+                                    <i class="fas fa-arrow-up text-success-green text-xs mr-1"></i>
+                                    <span class="text-xs text-success-green font-medium">+12%</span>
+                                    <span class="text-xs text-gray-500 ml-1">vs ayer</span>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 bg-agro-primary bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-truck text-agro-primary text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daily Deliveries Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6" data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Entregas Hoy</p>
+                                <p class="text-2xl font-semibold text-gray-900 mt-1" data-bind="metrics.dailyDeliveries">147</p>
+                                <div class="flex items-center mt-2">
+                                    <i class="fas fa-arrow-up text-success-green text-xs mr-1"></i>
+                                    <span class="text-xs text-success-green font-medium">+8%</span>
+                                    <span class="text-xs text-gray-500 ml-1">vs ayer</span>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 bg-logistics-blue bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-box-open text-logistics-blue text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Orders Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6" data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Pedidos Pendientes</p>
+                                <p class="text-2xl font-semibold text-gray-900 mt-1" data-bind="metrics.pendingOrders">32</p>
+                                <div class="flex items-center mt-2">
+                                    <i class="fas fa-arrow-down text-alert-red text-xs mr-1"></i>
+                                    <span class="text-xs text-alert-red font-medium">-5%</span>
+                                    <span class="text-xs text-gray-500 ml-1">vs ayer</span>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 bg-warning-amber bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-clock text-warning-amber text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Compliance Percentage Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6" data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">% Cumplimiento</p>
+                                <p class="text-2xl font-semibold text-gray-900 mt-1" data-bind="metrics.compliance">94.2%</p>
+                                <div class="flex items-center mt-2">
+                                    <i class="fas fa-arrow-up text-success-green text-xs mr-1"></i>
+                                    <span class="text-xs text-success-green font-medium">+2.1%</span>
+                                    <span class="text-xs text-gray-500 ml-1">vs ayer</span>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 bg-success-green bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-line text-success-green text-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Map and Widgets Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Interactive Map -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-900">Seguimiento en Tiempo Real</h3>
+                                <div class="flex items-center space-x-2">
+                                    <button class="px-3 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200" data-event="click:toggleMapLayer('traffic')">
+                                        Tráfico
+                                    </button>
+                                    <button class="px-3 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200" data-event="click:toggleMapLayer('weather')">
+                                        Clima
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- @FUNCTIONALITY: Interactive map using React Leaflet with real-time vehicle tracking -->
+                            <!-- Aerial view of agricultural region with multiple delivery trucks and route markers -->
+                            <div class="relative h-96 bg-gray-100 rounded-lg overflow-hidden" style="background-image: url('https://images.unsplash.com/photo-1586771107445-d3ca888129ff?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1200&h=600'); background-size: cover; background-position: center;" data-implementation="Replace with Leaflet map component">
+                                <!-- Vehicle Markers Overlay -->
+                                <div class="absolute inset-0">
+                                    <!-- Vehicle 1 - Active -->
+                                    <div class="absolute top-1/4 left-1/3 w-4 h-4 bg-success-green rounded-full border-2 border-white shadow-lg animate-pulse" title="Vehículo V-001 - En ruta"></div>
+                                    <!-- Vehicle 2 - Active -->
+                                    <div class="absolute top-1/2 right-1/4 w-4 h-4 bg-success-green rounded-full border-2 border-white shadow-lg animate-pulse" title="Vehículo V-002 - En ruta"></div>
+                                    <!-- Vehicle 3 - Warning -->
+                                    <div class="absolute bottom-1/3 left-1/2 w-4 h-4 bg-warning-amber rounded-full border-2 border-white shadow-lg" title="Vehículo V-003 - Retraso"></div>
+                                    <!-- Vehicle 4 - Idle -->
+                                    <div class="absolute top-3/4 right-1/3 w-4 h-4 bg-gray-400 rounded-full border-2 border-white shadow-lg" title="Vehículo V-004 - Inactivo"></div>
+                                </div>
+                                
+                                <!-- Map Controls -->
+                                <div class="absolute top-4 right-4 bg-white rounded-lg shadow-lg p-2 space-y-2">
+                                    <button class="block w-8 h-8 text-gray-600 hover:text-gray-900" data-event="click:zoomIn">
+                                        <i class="fas fa-plus text-sm"></i>
+                                    </button>
+                                    <button class="block w-8 h-8 text-gray-600 hover:text-gray-900" data-event="click:zoomOut">
+                                        <i class="fas fa-minus text-sm"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Legend -->
+                                <div class="absolute bottom-4 left-4 bg-white rounded-lg shadow-lg p-3 space-y-2">
+                                    <div class="flex items-center space-x-2 text-xs">
+                                        <div class="w-3 h-3 bg-success-green rounded-full"></div>
+                                        <span>En ruta</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2 text-xs">
+                                        <div class="w-3 h-3 bg-warning-amber rounded-full"></div>
+                                        <span>Retraso</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2 text-xs">
+                                        <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                                        <span>Inactivo</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Widgets Column -->
+                    <div class="space-y-6">
+                        <!-- Priority Alerts -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Alertas Prioritarias</h3>
+                            <div class="space-y-3">
+                                <!-- @MAP: priorityAlerts.map(alert => ( -->
+                                <div class="flex items-start space-x-3 p-3 bg-alert-red bg-opacity-5 rounded-lg border border-alert-red border-opacity-20" data-mock="true">
+                                    <div class="w-2 h-2 bg-alert-red rounded-full mt-2"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-gray-900" data-bind="alert.title">Vehículo V-003 con retraso</p>
+                                        <p class="text-xs text-gray-600 mt-1" data-bind="alert.description">45 min de retraso en ruta R-127</p>
+                                        <p class="text-xs text-gray-500 mt-1" data-bind="alert.time">Hace 15 min</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-3 p-3 bg-warning-amber bg-opacity-5 rounded-lg border border-warning-amber border-opacity-20" data-mock="true">
+                                    <div class="w-2 h-2 bg-warning-amber rounded-full mt-2"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-gray-900">Temperatura crítica</p>
+                                        <p class="text-xs text-gray-600 mt-1">Carga refrigerada a 12°C</p>
+                                        <p class="text-xs text-gray-500 mt-1">Hace 8 min</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-3 p-3 bg-warning-amber bg-opacity-5 rounded-lg border border-warning-amber border-opacity-20" data-mock="true">
+                                    <div class="w-2 h-2 bg-warning-amber rounded-full mt-2"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-gray-900">Capacidad excedida</p>
+                                        <p class="text-xs text-gray-600 mt-1">Vehículo V-001 al 105%</p>
+                                        <p class="text-xs text-gray-500 mt-1">Hace 22 min</p>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <!-- Critical Deliveries -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Entregas Críticas</h3>
+                            <div class="space-y-3">
+                                <!-- @MAP: criticalDeliveries.map(delivery => ( -->
+                                <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg" data-mock="true">
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-gray-900" data-bind="delivery.client">Supermercado Central</p>
+                                        <p class="text-xs text-gray-600" data-bind="delivery.products">Frutas y verduras frescas</p>
+                                        <div class="flex items-center mt-1">
+                                            <i class="fas fa-clock text-warning-amber text-xs mr-1"></i>
+                                            <span class="text-xs text-warning-amber font-medium" data-bind="delivery.timeLeft">1h 23min</span>
+                                        </div>
+                                    </div>
+                                    <button class="text-logistics-blue hover:text-blue-700" data-event="click:viewDeliveryDetails(delivery.id)">
+                                        <i class="fas fa-arrow-right text-sm"></i>
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg" data-mock="true">
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-gray-900">Restaurante El Campo</p>
+                                        <p class="text-xs text-gray-600">Carnes y lácteos</p>
+                                        <div class="flex items-center mt-1">
+                                            <i class="fas fa-clock text-warning-amber text-xs mr-1"></i>
+                                            <span class="text-xs text-warning-amber font-medium">45min</span>
+                                        </div>
+                                    </div>
+                                    <button class="text-logistics-blue hover:text-blue-700" data-event="click:viewDeliveryDetails(delivery.id)">
+                                        <i class="fas fa-arrow-right text-sm"></i>
+                                    </button>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fleet Performance and Quick Actions -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Fleet Performance Chart -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Rendimiento de Flota</h3>
+                        <!-- @FUNCTIONALITY: Pie chart using Recharts showing fleet efficiency -->
+                        <div class="relative h-64 flex items-center justify-center">
+                            <!-- Simple visual representation of pie chart -->
+                            <div class="relative w-48 h-48">
+                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                    <!-- Background circle -->
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="#f3f4f6" stroke-width="8"/>
+                                    <!-- Success segment (70%) -->
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="#388E3C" stroke-width="8" 
+                                            stroke-dasharray="175.9 251.3" stroke-dashoffset="0" class="transition-all duration-300"/>
+                                    <!-- Warning segment (20%) -->
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="#FFA000" stroke-width="8" 
+                                            stroke-dasharray="50.3 251.3" stroke-dashoffset="-175.9" class="transition-all duration-300"/>
+                                    <!-- Alert segment (10%) -->
+                                    <circle cx="50" cy="50" r="40" fill="none" stroke="#D32F2F" stroke-width="8" 
+                                            stroke-dasharray="25.1 251.3" stroke-dashoffset="-226.2" class="transition-all duration-300"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="text-center">
+                                        <p class="text-2xl font-semibold text-gray-900" data-bind="fleetPerformance.overall">94%</p>
+                                        <p class="text-xs text-gray-600">Eficiencia</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 mt-4">
+                            <div class="text-center">
+                                <div class="flex items-center justify-center space-x-2">
+                                    <div class="w-3 h-3 bg-success-green rounded-full"></div>
+                                    <span class="text-sm font-medium">70%</span>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-1">Óptimo</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="flex items-center justify-center space-x-2">
+                                    <div class="w-3 h-3 bg-warning-amber rounded-full"></div>
+                                    <span class="text-sm font-medium">20%</span>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-1">Regular</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="flex items-center justify-center space-x-2">
+                                    <div class="w-3 h-3 bg-alert-red rounded-full"></div>
+                                    <span class="text-sm font-medium">10%</span>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-1">Crítico</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vehicle Status Cards -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Vehículos Destacados</h3>
+                        
+                        <!-- @MAP: featuredVehicles.map(vehicle => ( -->
+                        <!-- Vehicle Card 1 -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4" data-mock="true">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-truck text-gray-600 text-lg"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-sm font-semibold text-gray-900" data-bind="vehicle.plate">ABC-123</h4>
+                                        <span class="px-2 py-1 text-xs font-medium text-success-green bg-success-green bg-opacity-10 rounded-full" data-bind="vehicle.status">En ruta</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mt-1" data-bind="vehicle.driver">Conductor: María González</p>
+                                    <div class="mt-2">
+                                        <div class="flex items-center justify-between text-xs text-gray-600 mb-1">
+                                            <span>Capacidad</span>
+                                            <span data-bind="vehicle.capacity">2.8/3.5 Ton</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-agro-primary h-2 rounded-full" style="width: 80%" data-bind="vehicle.capacityPercentage"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-3 mt-3">
+                                        <button class="text-xs text-logistics-blue hover:text-blue-700 font-medium" data-event="click:viewVehicleLocation(vehicle.id)">
+                                            <i class="fas fa-map-marker-alt mr-1"></i>
+                                            Ubicación
+                                        </button>
+                                        <button class="text-xs text-logistics-blue hover:text-blue-700 font-medium" data-event="click:viewVehicleDetails(vehicle.id)">
+                                            <i class="fas fa-info-circle mr-1"></i>
+                                            Detalles
+                                        </button>
+                                        <button class="text-xs text-logistics-blue hover:text-blue-700 font-medium" data-event="click:contactDriver(vehicle.id)">
+                                            <i class="fas fa-phone mr-1"></i>
+                                            Contacto
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vehicle Card 2 -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4" data-mock="true">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-truck text-gray-600 text-lg"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-sm font-semibold text-gray-900">XYZ-456</h4>
+                                        <span class="px-2 py-1 text-xs font-medium text-warning-amber bg-warning-amber bg-opacity-10 rounded-full">Retraso</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mt-1">Conductor: Carlos Ruiz</p>
+                                    <div class="mt-2">
+                                        <div class="flex items-center justify-between text-xs text-gray-600 mb-1">
+                                            <span>Capacidad</span>
+                                            <span>4.2/4.0 Ton</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-warning-amber h-2 rounded-full" style="width: 105%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-3 mt-3">
+                                        <button class="text-xs text-logistics-blue hover:text-blue-700 font-medium" data-event="click:viewVehicleLocation(vehicle.id)">
+                                            <i class="fas fa-map-marker-alt mr-1"></i>
+                                            Ubicación
+                                        </button>
+                                        <button class="text-xs text-logistics-blue hover:text-blue-700 font-medium" data-event="click:viewVehicleDetails(vehicle.id)">
+                                            <i class="fas fa-info-circle mr-1"></i>
+                                            Detalles
+                                        </button>
+                                        <button class="text-xs text-logistics-blue hover:text-blue-700 font-medium" data-event="click:contactDriver(vehicle.id)">
+                                            <i class="fas fa-phone mr-1"></i>
+                                            Contacto
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </main>
+            <!-- @END_COMPONENT: Dashboard -->
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <!-- Mobile Bottom Navigation - Shown only on mobile -->
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2">
+        <div class="flex items-center justify-around">
+            <button class="flex flex-col items-center p-2 text-agro-primary" data-event="click:navigateTo('dashboard')">
+                <i class="fas fa-chart-pie text-lg mb-1"></i>
+                <span class="text-xs font-medium">Dashboard</span>
+            </button>
+            <button class="flex flex-col items-center p-2 text-gray-400" data-event="click:navigateTo('fleet')">
+                <i class="fas fa-truck text-lg mb-1"></i>
+                <span class="text-xs">Flota</span>
+            </button>
+            <button class="flex flex-col items-center p-2 text-gray-400" data-event="click:navigateTo('routes')">
+                <i class="fas fa-route text-lg mb-1"></i>
+                <span class="text-xs">Rutas</span>
+            </button>
+            <button class="flex flex-col items-center p-2 text-gray-400" data-event="click:navigateTo('orders')">
+                <i class="fas fa-box text-lg mb-1"></i>
+                <span class="text-xs">Pedidos</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // TODO: Implement business logic, API calls, and state management
+            
+            // Mock data and interactive features for demonstration
+            let isNotificationOpen = false;
+            let isUserMenuOpen = false;
+            let isMobileMenuOpen = false;
+
+            // Toggle functions for UI interactions
+            function toggleNotifications() {
+                isNotificationOpen = !isNotificationOpen;
+                // TODO: Show/hide notification panel
+                console.log('Toggle notifications:', isNotificationOpen);
+            }
+
+            function toggleUserMenu() {
+                isUserMenuOpen = !isUserMenuOpen;
+                // TODO: Show/hide user menu
+                console.log('Toggle user menu:', isUserMenuOpen);
+            }
+
+            function toggleMobileMenu() {
+                isMobileMenuOpen = !isMobileMenuOpen;
+                // TODO: Show/hide mobile sidebar
+                console.log('Toggle mobile menu:', isMobileMenuOpen);
+            }
+
+            // Map controls
+            function zoomIn() {
+                // TODO: Implement map zoom in
+                console.log('Zoom in map');
+            }
+
+            function zoomOut() {
+                // TODO: Implement map zoom out
+                console.log('Zoom out map');
+            }
+
+            // Navigation functions
+            function setActiveMenuItem(item) {
+                // TODO: Update active menu item and load corresponding view
+                console.log('Navigate to:', item);
+            }
+
+            function navigateTo(section) {
+                // TODO: Mobile navigation
+                console.log('Mobile navigate to:', section);
+            }
+
+            // Vehicle and delivery actions
+            function viewVehicleLocation(vehicleId) {
+                // TODO: Center map on vehicle location
+                console.log('View vehicle location:', vehicleId);
+            }
+
+            function viewVehicleDetails(vehicleId) {
+                // TODO: Open vehicle details modal
+                console.log('View vehicle details:', vehicleId);
+            }
+
+            function contactDriver(vehicleId) {
+                // TODO: Open communication with driver
+                console.log('Contact driver for vehicle:', vehicleId);
+            }
+
+            function viewDeliveryDetails(deliveryId) {
+                // TODO: Open delivery details panel
+                console.log('View delivery details:', deliveryId);
+            }
+
+            // Map layer toggles
+            function toggleMapLayer(layer) {
+                // TODO: Toggle map layer visibility
+                console.log('Toggle map layer:', layer);
+            }
+
+            // Search functionality
+            function handleSearch(event) {
+                const query = event.target.value;
+                // TODO: Implement search across orders, clients, vehicles
+                console.log('Search query:', query);
+            }
+
+            // Support and help
+            function openSupport() {
+                // TODO: Open support chat or help documentation
+                console.log('Open support');
+            }
+
+            // Real-time updates simulation
+            function simulateRealTimeUpdates() {
+                // TODO: Implement WebSocket connection for real-time updates
+                // Update vehicle positions, delivery status, alerts, etc.
+                setInterval(() => {
+                    console.log('Real-time update tick');
+                }, 30000); // Every 30 seconds
+            }
+
+            // Initialize app
+            function init() {
+                simulateRealTimeUpdates();
+                console.log('AgroFlow Logistics System initialized');
+            }
+
+            // Start the application
+            init();
+
+            // Expose functions for event handlers
+            window.agroFlowActions = {
+                toggleNotifications,
+                toggleUserMenu,
+                toggleMobileMenu,
+                zoomIn,
+                zoomOut,
+                setActiveMenuItem,
+                navigateTo,
+                viewVehicleLocation,
+                viewVehicleDetails,
+                contactDriver,
+                viewDeliveryDetails,
+                toggleMapLayer,
+                handleSearch,
+                openSupport
+            };
+        })();
+    </script>
+</body>
+</html>
