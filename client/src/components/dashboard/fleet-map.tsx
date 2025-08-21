@@ -66,7 +66,7 @@ export default function FleetMap() {
         >
           {/* Vehicle Markers */}
           <div className="absolute inset-0">
-            {vehicles?.map((vehicle: Vehicle, index: number) => {
+            {vehicles && vehicles.length > 0 && vehicles.map((vehicle: Vehicle, index: number) => {
               // Position vehicles in different locations on the map
               const positions = [
                 { top: "25%", left: "33%" },

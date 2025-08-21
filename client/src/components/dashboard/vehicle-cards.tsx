@@ -21,9 +21,9 @@ export default function VehicleCards() {
   }
 
   // Show featured vehicles (active and warning status)
-  const featuredVehicles = vehicles?.filter((vehicle: Vehicle) => 
+  const featuredVehicles = Array.isArray(vehicles) ? vehicles.filter((vehicle: Vehicle) => 
     vehicle.status === "active" || vehicle.status === "warning"
-  ).slice(0, 2) || [];
+  ).slice(0, 2) : [];
 
   return (
     <div className="space-y-4">

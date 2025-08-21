@@ -152,6 +152,8 @@ export class MemStorage implements IStorage {
       deliveryLocation: { lat: -34.6037, lng: -58.3816 },
       scheduledPickup: new Date(now.getTime() - 2 * 60 * 60 * 1000), // 2 hours ago
       scheduledDelivery: new Date(now.getTime() + 1.5 * 60 * 60 * 1000), // 1.5 hours from now
+      actualPickup: null,
+      actualDelivery: null,
       specialInstructions: "Mantener cadena de frío para lácteos",
       createdAt: now,
       updatedAt: now,

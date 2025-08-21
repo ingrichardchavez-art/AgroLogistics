@@ -25,7 +25,7 @@ export default function MetricsCards() {
   const metricsData = [
     {
       title: "Vehículos Activos",
-      value: metrics?.activeVehicles || 0,
+      value: metrics?.activeVehicles ?? 0,
       change: "+12%",
       trend: "up",
       icon: Truck,
@@ -33,7 +33,7 @@ export default function MetricsCards() {
     },
     {
       title: "Entregas Hoy",
-      value: metrics?.dailyDeliveries || 0,
+      value: metrics?.dailyDeliveries ?? 0,
       change: "+8%",
       trend: "up",
       icon: Package,
@@ -41,7 +41,7 @@ export default function MetricsCards() {
     },
     {
       title: "Pedidos Pendientes",
-      value: metrics?.pendingOrders || 0,
+      value: metrics?.pendingOrders ?? 0,
       change: "-5%",
       trend: "down",
       icon: Clock,
@@ -49,7 +49,7 @@ export default function MetricsCards() {
     },
     {
       title: "% Cumplimiento",
-      value: `${metrics?.compliance || 0}%`,
+      value: `${metrics?.compliance ?? 0}%`,
       change: "+2.1%",
       trend: "up",
       icon: TrendingUp,

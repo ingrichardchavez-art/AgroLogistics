@@ -19,10 +19,10 @@ export default function FleetPerformance() {
   }
 
   // Calculate fleet performance metrics
-  const totalVehicles = vehicles?.length || 0;
-  const optimalVehicles = vehicles?.filter((v: Vehicle) => v.status === "active").length || 0;
-  const warningVehicles = vehicles?.filter((v: Vehicle) => v.status === "warning").length || 0;
-  const criticalVehicles = vehicles?.filter((v: Vehicle) => v.status === "maintenance").length || 0;
+  const totalVehicles = Array.isArray(vehicles) ? vehicles.length : 0;
+  const optimalVehicles = Array.isArray(vehicles) ? vehicles.filter((v: Vehicle) => v.status === "active").length : 0;
+  const warningVehicles = Array.isArray(vehicles) ? vehicles.filter((v: Vehicle) => v.status === "warning").length : 0;
+  const criticalVehicles = Array.isArray(vehicles) ? vehicles.filter((v: Vehicle) => v.status === "maintenance").length : 0;
 
   const optimalPercentage = totalVehicles > 0 ? Math.round((optimalVehicles / totalVehicles) * 100) : 0;
   const warningPercentage = totalVehicles > 0 ? Math.round((warningVehicles / totalVehicles) * 100) : 0;

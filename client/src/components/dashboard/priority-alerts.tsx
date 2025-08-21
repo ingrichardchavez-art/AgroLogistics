@@ -25,9 +25,9 @@ export default function PriorityAlerts() {
     );
   }
 
-  const priorityAlerts = alerts?.filter((alert: Alert) => 
+  const priorityAlerts = Array.isArray(alerts) ? alerts.filter((alert: Alert) => 
     alert.severity === "high" || alert.severity === "critical"
-  ).slice(0, 3) || [];
+  ).slice(0, 3) : [];
 
   const getAlertIcon = (type: string) => {
     switch (type) {
@@ -99,7 +99,7 @@ export default function PriorityAlerts() {
                       {alert.description}
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      {formatTimeAgo(alert.createdAt)}
+                      {alert.createdAt ? formatTimeAgo(alert.createdAt) : 'Hace un momento'}
                     </p>
                   </div>
                   <Button

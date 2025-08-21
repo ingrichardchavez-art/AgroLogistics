@@ -25,7 +25,7 @@ export const vehicles = pgTable("vehicles", {
   driverName: text("driver_name"),
   lastLocation: jsonb("last_location"), // {lat, lng, timestamp}
   fuelLevel: decimal("fuel_level", { precision: 5, scale: 2 }),
-  temperature: decimal("temperature", { precision: 5, 2 }), // for refrigerated vehicles
+  temperature: decimal("temperature", { precision: 5, scale: 2 }), // for refrigerated vehicles
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

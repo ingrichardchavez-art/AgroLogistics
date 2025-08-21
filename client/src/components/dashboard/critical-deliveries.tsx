@@ -28,11 +28,11 @@ export default function CriticalDeliveries() {
   const now = new Date();
   const twoHoursFromNow = new Date(now.getTime() + 2 * 60 * 60 * 1000);
   
-  const criticalDeliveries = orders?.filter((order: Order) => {
+  const criticalDeliveries = Array.isArray(orders) ? orders.filter((order: Order) => {
     if (!order.scheduledDelivery) return false;
     const deliveryTime = new Date(order.scheduledDelivery);
     return deliveryTime <= twoHoursFromNow && deliveryTime > now && order.status === "in_transit";
-  }).slice(0, 3) || [];
+  }).slice(0, 3) : [];
 
   const getTimeRemaining = (scheduledDelivery: Date) => {
     const now = new Date();
