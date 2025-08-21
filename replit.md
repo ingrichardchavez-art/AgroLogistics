@@ -2,9 +2,9 @@
 
 ## Overview
 
-AgroFlow is a modern logistics management system specifically designed for agricultural supply chain operations. The application provides real-time fleet tracking, order management, route optimization, and comprehensive dashboard analytics. Built with a mobile-first approach, it enables logistics coordinators to monitor vehicles, track deliveries, and manage operations efficiently from any device.
+AgroFlow is a comprehensive agricultural supply chain ERP system that combines modern logistics management with enterprise resource planning capabilities. The platform provides real-time fleet tracking, order management, route optimization, inventory control, maintenance scheduling, financial management, and comprehensive analytics. Built with a mobile-first approach using only free/open-source technologies, it enables agricultural businesses to manage their entire supply chain operation efficiently.
 
-The system focuses on agricultural logistics needs including temperature-controlled transport for perishable goods, client relationship management for suppliers and distributors, and real-time alerts for critical delivery windows.
+The system focuses on agricultural logistics needs including temperature-controlled transport for perishable goods, client relationship management, comprehensive inventory tracking, driver management, maintenance scheduling, fuel monitoring, supplier relationships, and financial workflows with approval systems.
 
 ## User Preferences
 
@@ -49,13 +49,23 @@ The UI follows a component-driven design with clear separation of concerns:
 - **Data Visualization**: Custom chart components for fleet performance and operational metrics
 
 ### Key Data Models
-The schema includes comprehensive logistics entities:
+The schema includes comprehensive ERP entities:
 
+**Core Logistics:**
 - **Vehicles**: Fleet management with capacity, location tracking, driver assignment, and maintenance status
 - **Orders**: Product management with weight calculations, delivery scheduling, and status tracking
 - **Routes**: Multi-stop route optimization with pickup and delivery coordination
 - **Clients**: Customer relationship management for suppliers, customers, and distributors
 - **Alerts**: Real-time notification system for delays, temperature issues, and maintenance needs
+
+**ERP Modules:**
+- **Inventory**: Complete inventory management with SKU tracking, stock levels, location management, and automated reorder alerts
+- **Drivers**: Comprehensive driver management including license tracking, certification expiry alerts, and vehicle assignments
+- **Maintenance**: Preventive and corrective maintenance scheduling with cost tracking and service provider management
+- **Fuel**: Fuel consumption tracking, cost analysis, and mileage monitoring with receipt management
+- **Suppliers**: Vendor relationship management with rating systems, contract tracking, and payment terms
+- **Finances**: Expense tracking, budget management, and approval workflow system for financial controls
+- **Approvals**: Multi-level approval system for expenses, purchases, and operational changes
 
 ## External Dependencies
 
