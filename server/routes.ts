@@ -183,6 +183,148 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ERP Routes - Inventory
+  app.get("/api/inventory", async (req, res) => {
+    try {
+      // Return empty array for now - will be implemented with storage
+      res.json([]);
+    } catch (error) {
+      console.error("Error fetching inventory:", error);
+      res.status(500).json({ message: "Failed to fetch inventory" });
+    }
+  });
+
+  app.post("/api/inventory", async (req, res) => {
+    try {
+      // Mock creation for now
+      const item = { id: Date.now().toString(), ...req.body, createdAt: new Date(), updatedAt: new Date() };
+      res.status(201).json(item);
+    } catch (error) {
+      console.error("Error creating inventory item:", error);
+      res.status(500).json({ message: "Failed to create inventory item" });
+    }
+  });
+
+  // ERP Routes - Drivers
+  app.get("/api/drivers", async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error("Error fetching drivers:", error);
+      res.status(500).json({ message: "Failed to fetch drivers" });
+    }
+  });
+
+  app.post("/api/drivers", async (req, res) => {
+    try {
+      const driver = { id: Date.now().toString(), ...req.body, createdAt: new Date(), updatedAt: new Date() };
+      res.status(201).json(driver);
+    } catch (error) {
+      console.error("Error creating driver:", error);
+      res.status(500).json({ message: "Failed to create driver" });
+    }
+  });
+
+  // ERP Routes - Maintenance
+  app.get("/api/maintenance", async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error("Error fetching maintenance:", error);
+      res.status(500).json({ message: "Failed to fetch maintenance" });
+    }
+  });
+
+  app.post("/api/maintenance", async (req, res) => {
+    try {
+      const maintenance = { id: Date.now().toString(), ...req.body, createdAt: new Date(), updatedAt: new Date() };
+      res.status(201).json(maintenance);
+    } catch (error) {
+      console.error("Error creating maintenance:", error);
+      res.status(500).json({ message: "Failed to create maintenance" });
+    }
+  });
+
+  // ERP Routes - Fuel
+  app.get("/api/fuel", async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error("Error fetching fuel logs:", error);
+      res.status(500).json({ message: "Failed to fetch fuel logs" });
+    }
+  });
+
+  app.post("/api/fuel", async (req, res) => {
+    try {
+      const fuelLog = { id: Date.now().toString(), ...req.body, createdAt: new Date() };
+      res.status(201).json(fuelLog);
+    } catch (error) {
+      console.error("Error creating fuel log:", error);
+      res.status(500).json({ message: "Failed to create fuel log" });
+    }
+  });
+
+  // ERP Routes - Suppliers
+  app.get("/api/suppliers", async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error("Error fetching suppliers:", error);
+      res.status(500).json({ message: "Failed to fetch suppliers" });
+    }
+  });
+
+  app.post("/api/suppliers", async (req, res) => {
+    try {
+      const supplier = { id: Date.now().toString(), ...req.body, createdAt: new Date(), updatedAt: new Date() };
+      res.status(201).json(supplier);
+    } catch (error) {
+      console.error("Error creating supplier:", error);
+      res.status(500).json({ message: "Failed to create supplier" });
+    }
+  });
+
+  // ERP Routes - Expenses
+  app.get("/api/expenses", async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error("Error fetching expenses:", error);
+      res.status(500).json({ message: "Failed to fetch expenses" });
+    }
+  });
+
+  app.post("/api/expenses", async (req, res) => {
+    try {
+      const expense = { id: Date.now().toString(), ...req.body, createdAt: new Date() };
+      res.status(201).json(expense);
+    } catch (error) {
+      console.error("Error creating expense:", error);
+      res.status(500).json({ message: "Failed to create expense" });
+    }
+  });
+
+  // ERP Routes - Approvals
+  app.get("/api/approvals", async (req, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      console.error("Error fetching approvals:", error);
+      res.status(500).json({ message: "Failed to fetch approvals" });
+    }
+  });
+
+  app.post("/api/approvals", async (req, res) => {
+    try {
+      const approval = { id: Date.now().toString(), ...req.body, requestedAt: new Date() };
+      res.status(201).json(approval);
+    } catch (error) {
+      console.error("Error creating approval:", error);
+      res.status(500).json({ message: "Failed to create approval" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

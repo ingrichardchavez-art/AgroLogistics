@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useLocation } from "wouter";
 import { 
   BarChart3, 
   Truck, 
@@ -8,7 +9,13 @@ import {
   FileText, 
   Sprout,
   HelpCircle,
-  X
+  X,
+  Package2,
+  UserCog,
+  Wrench,
+  Fuel,
+  Building2,
+  DollarSign
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -17,15 +24,23 @@ interface SidebarProps {
 }
 
 const navigationItems = [
-  { id: "dashboard", label: "Dashboard", icon: BarChart3, href: "/", active: true },
+  { id: "dashboard", label: "Dashboard", icon: BarChart3, href: "/" },
   { id: "fleet", label: "Flota", icon: Truck, href: "/fleet" },
   { id: "routes", label: "Rutas", icon: Route, href: "/routes" },
   { id: "orders", label: "Pedidos", icon: Package, href: "/orders" },
   { id: "clients", label: "Clientes", icon: Users, href: "/clients" },
+  { id: "inventory", label: "Inventario", icon: Package2, href: "/inventory" },
+  { id: "drivers", label: "Conductores", icon: UserCog, href: "/drivers" },
+  { id: "maintenance", label: "Mantenimiento", icon: Wrench, href: "/maintenance" },
+  { id: "fuel", label: "Combustible", icon: Fuel, href: "/fuel" },
+  { id: "suppliers", label: "Proveedores", icon: Building2, href: "/suppliers" },
+  { id: "finances", label: "Finanzas", icon: DollarSign, href: "/finances" },
   { id: "reports", label: "Reportes", icon: FileText, href: "/reports" },
 ];
 
 export default function Sidebar({ onClose }: SidebarProps) {
+  const [location] = useLocation();
+  
   return (
     <div className="flex flex-col w-64 h-full bg-white shadow-lg border-r border-gray-200">
       {/* Logo Section */}
@@ -52,13 +67,14 @@ export default function Sidebar({ onClose }: SidebarProps) {
       <nav className="flex-1 px-4 py-6 space-y-2">
         {navigationItems.map((item) => {
           const Icon = item.icon;
+          const isActive = location === item.href;
           return (
             <a
               key={item.id}
               href={item.href}
               className={cn(
                 "flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors",
-                item.active
+                isActive
                   ? "text-white bg-agro-primary"
                   : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
               )}

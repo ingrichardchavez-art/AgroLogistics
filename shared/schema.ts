@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, decimal, timestamp, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, decimal, timestamp, boolean, jsonb, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -150,6 +150,155 @@ export const insertDeliverySchema = createInsertSchema(deliveries).omit({
   updatedAt: true,
 });
 
+// ERP Logistics Extensions
+export const inventory = pgTable("inventory", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  itemName: text("item_name").notNull(),
+  category: text("category").notNull(), // spare_parts, fuel, supplies, tools
+  sku: text("sku").notNull().unique(),
+  currentStock: integer("current_stock").notNull().default(0),
+  minStock: integer("min_stock").notNull().default(0),
+  maxStock: integer("max_stock").notNull().default(100),
+  unitCost: decimal("unit_cost", { precision: 10, scale: 2 }).notNull().default("0"),
+  supplier: text("supplier"),
+  location: text("location"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const drivers = pgTable("drivers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").unique(),
+  phone: text("phone"),
+  licenseNumber: text("license_number").notNull().unique(),
+  licenseClass: text("license_class").notNull(), // A, B, C
+  licenseExpiry: date("license_expiry").notNull(),
+  medicalCertExpiry: date("medical_cert_expiry"),
+  status: text("status").notNull().default("active"), // active, inactive, suspended
+  hireDate: date("hire_date").notNull(),
+  salary: decimal("salary", { precision: 10, scale: 2 }),
+  address: text("address"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const maintenance = pgTable("maintenance", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleId: varchar("vehicle_id").notNull(),
+  type: text("type").notNull(), // preventive, corrective, inspection
+  description: text("description").notNull(),
+  scheduledDate: date("scheduled_date").notNull(),
+  completedDate: date("completed_date"),
+  cost: decimal("cost", { precision: 10, scale: 2 }).default("0"),
+  mileage: integer("mileage"),
+  serviceProvider: text("service_provider"),
+  status: text("status").notNull().default("scheduled"), // scheduled, in_progress, completed, cancelled
+  priority: text("priority").notNull().default("normal"), // low, normal, high, critical
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const fuelLog = pgTable("fuel_log", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleId: varchar("vehicle_id").notNull(),
+  driverId: varchar("driver_id"),
+  liters: decimal("liters", { precision: 8, scale: 2 }).notNull(),
+  costPerLiter: decimal("cost_per_liter", { precision: 6, scale: 3 }).notNull(),
+  totalCost: decimal("total_cost", { precision: 10, scale: 2 }).notNull(),
+  odometer: integer("odometer"),
+  fuelStation: text("fuel_station"),
+  receiptNumber: text("receipt_number"),
+  filledAt: text("filled_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const suppliers = pgTable("suppliers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // fuel, parts, maintenance, insurance
+  contactPerson: text("contact_person"),
+  email: text("email"),
+  phone: text("phone"),
+  address: text("address"),
+  rating: integer("rating").default(5), // 1-5
+  contractStart: date("contract_start"),
+  contractEnd: date("contract_end"),
+  status: text("status").notNull().default("active"), // active, inactive, suspended
+  paymentTerms: text("payment_terms"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const approvals = pgTable("approvals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: text("type").notNull(), // expense, purchase, maintenance, route_change
+  entityId: text("entity_id").notNull(), // ID of the entity being approved
+  requestedBy: text("requested_by").notNull(),
+  approvedBy: text("approved_by"),
+  amount: decimal("amount", { precision: 10, scale: 2 }),
+  description: text("description").notNull(),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  priority: text("priority").notNull().default("normal"),
+  requestedAt: timestamp("requested_at").defaultNow(),
+  approvedAt: timestamp("approved_at"),
+  comments: text("comments"),
+});
+
+export const expenses = pgTable("expenses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: text("type").notNull(), // fuel, maintenance, tolls, parking, other
+  vehicleId: varchar("vehicle_id"),
+  routeId: varchar("route_id"),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  description: text("description").notNull(),
+  receiptNumber: text("receipt_number"),
+  category: text("category").notNull().default("operational"), // operational, administrative, capital
+  expenseDate: date("expense_date").notNull(),
+  approvalId: varchar("approval_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Additional Insert Schemas
+export const insertInventorySchema = createInsertSchema(inventory).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDriverSchema = createInsertSchema(drivers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMaintenanceSchema = createInsertSchema(maintenance).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertFuelLogSchema = createInsertSchema(fuelLog).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSupplierSchema = createInsertSchema(suppliers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertApprovalSchema = createInsertSchema(approvals).omit({
+  id: true,
+  requestedAt: true,
+});
+
+export const insertExpenseSchema = createInsertSchema(expenses).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -171,3 +320,25 @@ export type InsertAlert = z.infer<typeof insertAlertSchema>;
 
 export type Delivery = typeof deliveries.$inferSelect;
 export type InsertDelivery = z.infer<typeof insertDeliverySchema>;
+
+// ERP Types
+export type Inventory = typeof inventory.$inferSelect;
+export type InsertInventory = z.infer<typeof insertInventorySchema>;
+
+export type Driver = typeof drivers.$inferSelect;
+export type InsertDriver = z.infer<typeof insertDriverSchema>;
+
+export type Maintenance = typeof maintenance.$inferSelect;
+export type InsertMaintenance = z.infer<typeof insertMaintenanceSchema>;
+
+export type FuelLog = typeof fuelLog.$inferSelect;
+export type InsertFuelLog = z.infer<typeof insertFuelLogSchema>;
+
+export type Supplier = typeof suppliers.$inferSelect;
+export type InsertSupplier = z.infer<typeof insertSupplierSchema>;
+
+export type Approval = typeof approvals.$inferSelect;
+export type InsertApproval = z.infer<typeof insertApprovalSchema>;
+
+export type Expense = typeof expenses.$inferSelect;
+export type InsertExpense = z.infer<typeof insertExpenseSchema>;
